@@ -1183,7 +1183,6 @@ static const uint32_t NnzMask[4] = { 1, 2, 4, 8 };
 #else
 #define vec_add_dpbusd_32 Simd::neon_m128_add_dpbusd_32
 #endif
-#define vec_convert_8_16(a)  _mm512_cvtepi8_epi16(a)
 #endif
 #define vec_packus_16(a,b) (ftout_vec_t)vcombine_u8(vqmovun_s16(a), vqmovun_s16(b))
 #define vec_slli_16(a,b) vshlq_s16(a, vec_set_16(b))
@@ -1739,7 +1738,7 @@ template <NnueType Nt, Color c, unsigned int NnueFtHalfdims, unsigned int NnuePs
 
     for (unsigned int k = 0; k < activeThreatIndices.size; k++)
     {
-        unsigned int index = activeThreatIndices.values[k];
+        index = activeThreatIndices.values[k];
         const unsigned int offset = NnueFtHalfdims * index;
 
         for (unsigned int j = 0; j < NnueFtHalfdims; j++)
