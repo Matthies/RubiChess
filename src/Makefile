@@ -65,7 +65,9 @@ CFLAGS=-Wall -pedantic -Wextra -Wshadow -Wno-implicit-function-declaration
 LDFLAGS=$(ENV_LDFLAGS) $(EXTRALDFLAGS)
 
 ifneq ($(OS), Windows_NT)
+ifneq ($(UNAME_S), Darwin)
 	LDFLAGS += -lrt
+endif
 endif
 
 ifeq ($(debug),yes)
@@ -120,7 +122,11 @@ endif
 	INSTRUMENTEDEXTRALDFLAGS=
 	PGOEXTRACXXFLAGS='-fprofile-instr-use=$(EXE).profdata'
 	PGOEXTRALDFLAGS=
+ifeq ($(UNAME_S),Darwin)
+	PROFMERGE=xcrun llvm-profdata merge -output=$(EXE).profdata $(EXE).clangprof-raw
+else
 	PROFMERGE=llvm-profdata merge -output=$(EXE).profdata $(EXE).clangprof-raw
+endif
 endif
 
 
@@ -138,7 +144,7 @@ ifeq ($(UNAME_M),armv7l)
 	bits = 32
 endif
 
-ifeq ($(UNAME_M),aarch64)
+ifneq (,$(filter $(UNAME_M),aarch64 arm64))
 	# ARM64... any better flags that work with gcc and clang??
 	CXXFLAGS += -mcpu=native
 	ARCHFAMILY=arm64
@@ -192,7 +198,14 @@ endif
 
 ifeq (,$(CPUFLAGS))
 ifeq ($(ARCH),native)
+ifneq ($(OS), Windows_NT)
+CPUTEST_STALE := $(shell [ ! -x $(CPUTEST)$(EXEEXT) -o $(CPUTEST).cpp -nt $(CPUTEST)$(EXEEXT) ] && echo yes)
+else
 ifeq ($(wildcard $(CPUTEST)$(EXEEXT)),)
+CPUTEST_STALE := yes
+endif
+endif
+ifeq ($(CPUTEST_STALE),yes)
 $(shell $(CXX) $(CXXFLAGS) $(LDFLAGS) -DCPUTEST $(CPUTEST).cpp -o $(CPUTEST))
 endif
 CPUFLAGS = "$(shell ./$(CPUTEST)$(EXEEXT))"
